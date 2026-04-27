@@ -17,8 +17,8 @@ import memory
 
 logger = logging.getLogger(__name__)
 
-OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-DEFAULT_MODEL = "mistralai/mistral-small-2603"
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+DEFAULT_MODEL = "mixtral-8x7b-32768"
 MAX_TOOL_ROUNDS = 12
 # If we see this many consecutive empty/error tool results we stop burning
 # rounds and let the model wrap up with what it has.
@@ -302,18 +302,18 @@ def _preferences_block(user_id: int) -> str | None:
 
 def _headers() -> dict:
     return {
-        "Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY'].strip()}",
+        "Authorization": f"Bearer {os.environ['GROQ_API_KEY'].strip()}",
         "Content-Type": "application/json",
     }
 
 
 RECALL_HIT_CAP = 500          # max chars per recalled message before summarization
 RECALL_MAX_HITS = 5           # fetch a few more since we summarize
-RECALL_SUMMARIZER_MODEL = "anthropic/claude-haiku-4-5"
+RECALL_SUMMARIZER_MODEL = "mixtral-8x7b-32768"
 RECALL_SUMMARIZE_TIMEOUT = 8  # seconds — keep fast-fail so recall never blocks a turn
 
 # --- Outbound self-critique (fires on Composio write actions before execution) ---
-CRITIQUE_MODEL = "anthropic/claude-haiku-4-5"
+CRITIQUE_MODEL = "mixtral-8x7b-32768"
 CRITIQUE_TIMEOUT = 8
 CRITIQUE_RECENT_TURNS = 4
 # Verbs that signal a side-effecting write. If a Composio action's name contains
@@ -385,7 +385,7 @@ async def _summarize_recall(hits: list[dict], query: str) -> str | None:
     }
     try:
         async with httpx.AsyncClient(timeout=RECALL_SUMMARIZE_TIMEOUT) as client:
-            resp = await client.post(OPENROUTER_URL, headers=_headers(), json=payload)
+            resp = await client.post(GROQ_URL, headers=_headers(), json=payload)
             resp.raise_for_status()
             data = resp.json()
     except Exception:
@@ -497,7 +497,7 @@ async def _critique_outbound(
     }
     try:
         async with httpx.AsyncClient(timeout=CRITIQUE_TIMEOUT) as client:
-            resp = await client.post(OPENROUTER_URL, headers=_headers(), json=payload)
+            resp = await client.post(GROQ_URL, headers=_headers(), json=payload)
             resp.raise_for_status()
             data = resp.json()
         text = (data["choices"][0]["message"]["content"] or "").strip()
@@ -541,7 +541,7 @@ async def _call_llm(messages: list[dict], tools: list[dict]) -> dict:
 
     async with httpx.AsyncClient(timeout=120) as client:
         for attempt in range(4):
-            resp = await client.post(OPENROUTER_URL, headers=_headers(), json=payload)
+            resp = await client.post(GROQ_URL, headers=_headers(), json=payload)
 
             # Retry on HTTP-level rate limits / server errors
             if resp.status_code in (429, 502, 503, 504):

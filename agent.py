@@ -302,7 +302,7 @@ def _preferences_block(user_id: int) -> str | None:
 
 def _headers() -> dict:
     return {
-        "Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}",
+        "Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY'].strip()}",
         "Content-Type": "application/json",
     }
 

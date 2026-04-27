@@ -284,7 +284,7 @@ async def preferences_command(update: Update, context: ContextTypes.DEFAULT_TYPE
 
 async def _text_to_voice(text: str) -> bytes | None:
     """Convert text to speech via Groq Orpheus TTS. Returns WAV bytes or None."""
-    groq_key = os.environ.get("GROQ_API_KEY")
+    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if not groq_key:
         return None
 
@@ -377,7 +377,7 @@ async def handle_voice(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         await file.download_as_bytearray(buf)
 
         # Transcribe via Groq Whisper API
-        groq_key = os.environ.get("GROQ_API_KEY")
+        groq_key = os.environ.get("GROQ_API_KEY", "").strip()
         if not groq_key:
             await update.message.reply_text("Voice messages aren't configured yet (missing GROQ_API_KEY).")
             return
@@ -748,7 +748,7 @@ async def send_daily_briefing(context: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 def main() -> None:
-    token = os.environ["TELEGRAM_BOT_TOKEN"]
+    token = os.environ["TELEGRAM_BOT_TOKEN"].strip()
 
     app = ApplicationBuilder().token(token).build()
 

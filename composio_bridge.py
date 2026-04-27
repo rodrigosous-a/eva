@@ -112,7 +112,7 @@ def _init():
         return
     _init_attempted = True
 
-    api_key = os.environ.get("COMPOSIO_API_KEY")
+    api_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
     if not api_key:
         logger.warning("COMPOSIO_API_KEY not set — Composio tools disabled")
         _composio_available = False

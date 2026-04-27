@@ -13,7 +13,7 @@ _client: Client | None = None
 def get_client() -> Client:
     global _client
     if _client is None:
-        _client = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])
+        _client = create_client(os.environ["SUPABASE_URL"].strip(), os.environ["SUPABASE_KEY"].strip())
     return _client
 
 
